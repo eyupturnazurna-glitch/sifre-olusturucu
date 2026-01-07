@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Şifre Oluşturucu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --secondary: #06b6d4;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(6, 182, 212, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.75rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        /* --- Password Display --- */
+        .password-display-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .password-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            width: 100%;
+            text-align: center;
+            word-break: break-all;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .password-display:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.1);
+        }
+
+        .btn-copy {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-muted);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .btn-copy:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- Controls --- */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .length-control {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            border-radius: 16px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .length-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* --- Toggles --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            left: 3px;
+            top: -1px;
+        }
+
+        /* --- Strength Meter --- */
+        .strength-container {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .bars {
+            display: flex;
+            gap: 5px;
+            height: 6px;
+        }
+
+        .bar {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+
+        .strength-text {
+            text-align: right;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* --- Generate Button --- */
+        .btn-generate {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        /* --- Toast Notification --- */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h1><i class="bi bi-shield-lock-fill" style="font-size: 0.9em; margin-right: 10px;"></i>Güvenli Şifre</h1>
+
+            <div class="password-display-container">
+                <div class="password-display" id="passwordOutput">---</div>
+                <button class="btn-copy" onclick="copyPassword()" title="Kopyala">
+                    <i class="bi bi-copy"></i>
+                </button>
+            </div>
+
+            <div class="controls">
+                <!-- Length -->
+                <div class="length-control">
+                    <div class="label-row">
+                        <label>Uzunluk (Basamak)</label>
+                        <span class="length-value" id="lengthDisplay">12</span>
+                    </div>
+                    <input type="range" id="lengthSlider" min="4" max="50" value="12">
+                </div>
+
+                <!-- Strength -->
+                <div class="strength-container">
+                    <div class="label-row" style="margin-bottom: 0;">
+                        <label>Güvenlik Seviyesi</label>
+                        <span class="strength-text" id="strengthText">Orta</span>
+                    </div>
+                    <div class="bars" id="strengthBars">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="options-grid">
+                    <label class="option-item">
+                        <input type="checkbox" id="incUpper" checked>
+                        <span>Büyük Harf (A-Z)</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" id="incLower" checked>
+                        <span>Küçük Harf (a-z)</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" id="incNumbers" checked>
+                        <span>Rakamlar (0-9)</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" id="incSymbols">
+                        <span>Semboller (!@#)</span>
+                    </label>
+                </div>
+
+                <button class="btn-generate" onclick="generatePassword()">
+                    ŞİFRE OLUŞTUR <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>Şifre kopyalandı!</span>
+    </div>
+
+    <script>
+        const slider = document.getElementById('lengthSlider');
+        const lengthDisplay = document.getElementById('lengthDisplay');
+        const output = document.getElementById('passwordOutput');
+
+        const incUpper = document.getElementById('incUpper');
+        const incLower = document.getElementById('incLower');
+        const incNumbers = document.getElementById('incNumbers');
+        const incSymbols = document.getElementById('incSymbols');
+
+        const strengthText = document.getElementById('strengthText');
+        const bars = document.querySelectorAll('.bar');
+
+        const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const LOWER = 'abcdefghijklmnopqrstuvwxyz';
+        const NUMBERS = '0123456789';
+        const SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+        // Initialize
+        slider.addEventListener('input', () => {
+            lengthDisplay.textContent = slider.value;
+            generatePassword();
+        });
+
+        [incUpper, incLower, incNumbers, incSymbols].forEach(el => {
+            el.addEventListener('change', generatePassword);
+        });
+
+        function generatePassword() {
+            let chars = '';
+            if (incUpper.checked) chars += UPPER;
+            if (incLower.checked) chars += LOWER;
+            if (incNumbers.checked) chars += NUMBERS;
+            if (incSymbols.checked) chars += SYMBOLS;
+
+            if (chars === '') {
+                output.textContent = '???';
+                updateStrength(0);
+                return;
+            }
+
+            const len = parseInt(slider.value);
+            let password = '';
+
+            // Ensure at least one of each selected type is included
+            let mandatory = '';
+            if (incUpper.checked) mandatory += getRandom(UPPER);
+            if (incLower.checked) mandatory += getRandom(LOWER);
+            if (incNumbers.checked) mandatory += getRandom(NUMBERS);
+            if (incSymbols.checked) mandatory += getRandom(SYMBOLS);
+
+            // Fill the rest
+            for (let i = 0; i < len - mandatory.length; i++) {
+                password += getRandom(chars);
+            }
+
+            // Combine and shuffle
+            password += mandatory;
+            password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+            // Safety limit (visual)
+            if (password.length > 50) password = password.substring(0, 50);
+
+            output.textContent = password;
+            calculateStrength(password);
+        }
+
+        function getRandom(str) {
+            return str[Math.floor(Math.random() * str.length)];
+        }
+
+        function calculateStrength(pass) {
+            let score = 0;
+            if (pass.length > 8) score++;
+            if (pass.length > 12) score++;
+            if (/[A-Z]/.test(pass)) score++;
+            if (/[0-9]/.test(pass)) score++;
+            if (/[^A-Za-z0-9]/.test(pass)) score++;
+
+            // Visual update
+            updateStrength(score);
+        }
+
+        function updateStrength(score) {
+            // Colors
+            const colors = ['#ef4444', '#ef4444', '#f59e0b', '#10b981', '#10b981'];
+            const labels = ['Çok Zayıf', 'Zayıf', 'Orta', 'Güçlü', 'Çok Güçlü'];
+
+            // Limit score 0-4
+            if (score > 4) score = 4;
+            if (score < 0) score = 0;
+
+            strengthText.textContent = labels[score];
+            strengthText.style.color = colors[score];
+
+            bars.forEach((bar, idx) => {
+                if (idx < score) {
+                    bar.style.background = colors[score];
+                } else {
+                    bar.style.background = 'rgba(255,255,255,0.1)';
+                }
+            });
+        }
+
+        function copyPassword() {
+            const text = output.textContent;
+            if (!text || text === '---' || text === '???') return;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('Kopyalama başarısız', err);
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Initial generation
+        generatePassword();
+
+    </script>
+</body>
+
+</html>
